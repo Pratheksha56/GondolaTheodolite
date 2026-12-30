@@ -39,6 +39,11 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   });
 
+  game.onVictory = () => {
+    game.pause();
+    menu.showScreen("victory", { pushHistory: false });
+  };
+
   if (toggleBtn) {
     toggleBtn.addEventListener("click", () => {
       game.togglePause();
@@ -94,6 +99,8 @@ document.addEventListener("DOMContentLoaded", () => {
       game.switchTheodolite(0);
     } else if (!menu.isOpen && event.key === "2") {
       game.switchTheodolite(1);
+    } else if (!menu.isOpen && event.key === "3") {
+      game.switchTheodolite(2);
     }
   });
 

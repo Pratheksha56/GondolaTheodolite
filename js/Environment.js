@@ -90,6 +90,27 @@ const ALPINE_THEMES = {
     hazeColor: "rgba(130, 175, 215, 0.2)",
     mistParticles: 40,
   },
+  5: {
+    name: "Final Mountain Network",
+    skyTop: "#13142e",
+    skyMid: "#3b2c59",
+    skyBottom: "#c47d64",
+    sunColor: "rgba(255, 224, 178, 0.95)",
+    sunGlow: "rgba(255, 160, 100, 0.34)",
+    sunX: 0.5,
+    sunY: 0.26,
+    ridgeFar: "#564b73",
+    ridgeMid: "#383457",
+    ridgeNear: "#20223b",
+    cliffLight: "#594b5e",
+    cliffDark: "#1c1a29",
+    snowColor: "#f2e8e4",
+    snowShadow: "#a89bb0",
+    valleyColor: "#141626",
+    treeColor: "#0c0e1a",
+    hazeColor: "rgba(215, 165, 150, 0.24)",
+    mistParticles: 46,
+  },
 };
 
 class AlpineEnvironment extends Entity {

@@ -184,6 +184,19 @@ class Game {
       segments: this.laserBeam.segments.map((s) => ({ ...s })),
     });
     this._updateHud();
+
+    // Trigger Grand Victory sequence when all final-level beacons are locked
+    const { completed, total } = this.getObjectiveProgress();
+    if (
+      this.levelConfig &&
+      this.levelConfig.isFinalLevel &&
+      total > 0 &&
+      completed >= total &&
+      typeof this.onVictory === "function"
+    ) {
+      window.setTimeout(() => this.onVictory(), 900);
+    }
+
     return true;
   }
 
