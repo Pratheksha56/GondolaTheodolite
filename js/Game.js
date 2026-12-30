@@ -44,13 +44,13 @@ class ReticleMarker extends Entity {
     ctx.fill();
 
     // Caption
-    ctx.fillStyle = COLORS.TEXT_MUTED;
-    ctx.font = "500 14px system-ui, sans-serif";
+    ctx.fillStyle = COLORS.TEXT;
+    ctx.font = "600 13px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(
-      "Phase 1 Architecture Ready — Canvas, GameGroup & Renderer Active",
+      "Alpine Environment & Cableway Ready",
       this.x,
-      this.y + radius + 36
+      this.y + radius + 34
     );
   }
 }
@@ -102,9 +102,21 @@ class Game {
   initScene() {
     Object.values(this.groups).forEach((group) => group.clear());
 
-    // Place a centered reticle marker to verify update/render loop
-    this.groups.world.add(
-      new ReticleMarker(GameConfig.WIDTH / 2, GameConfig.HEIGHT / 2 - 20)
+    // Phase 3: Alpine mountain environment (sky, clouds, ridges, cliffs, valley, haze)
+    this.environment = new AlpineEnvironment(
+      GameConfig.WIDTH,
+      GameConfig.HEIGHT,
+      this.level
+    );
+    this.groups.background.add(this.environment);
+
+    // Phase 3: Cable towers and catenary suspension cables
+    this.cableSystem = new CableSystem();
+    this.groups.world.add(this.cableSystem);
+
+    // Place a centered reticle marker to verify aim alignment over the cableway
+    this.groups.ui.add(
+      new ReticleMarker(GameConfig.WIDTH / 2, GameConfig.HEIGHT / 2 - 40)
     );
 
     this._updateHud();
