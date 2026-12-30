@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gondola Theodolite</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" aria-label="Gondola Theodolite Game Canvas"></canvas>
+
+    <!-- Minimal HUD overlay for Phase 1 -->
+    <div id="hud" aria-live="polite">
+      <div class="hud-item">
+        <span class="hud-label">State</span>
+        <span id="hud-state" class="hud-value">Ready</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">FPS</span>
+        <span id="hud-fps" class="hud-value">60</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Entities</span>
+        <span id="hud-entities" class="hud-value">0</span>
+      </div>
+    </div>
+
+    <!-- Overlay controls -->
+    <div id="controls">
+      <button id="btn-toggle" type="button">Pause</button>
+      <button id="btn-reset" type="button">Reset</button>
+    </div>
+  </div>
+
+  <!-- Core scripts loaded in dependency order -->
+  <script src="js/config.js"></script>
+  <script src="js/Entity.js"></script>
+  <script src="js/GameGroup.js"></script>
+  <script src="js/Renderer.js"></script>
+  <script src="js/Game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
