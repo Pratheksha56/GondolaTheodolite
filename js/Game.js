@@ -76,6 +76,7 @@ class Game {
     this.rafId = null;
     this.lastTimestamp = 0;
     this.inputController = null;
+    this.audio = null;
 
     // FPS tracking
     this.frameCount = 0;
@@ -189,6 +190,9 @@ class Game {
     }
 
     hitTarget.lock();
+    if (this.audio) {
+      this.audio.playTargetLock();
+    }
     this.lockedConnections.push({
       targetId: hitTarget.id,
       segments: this.laserBeam.segments.map((s) => ({ ...s })),
@@ -198,6 +202,9 @@ class Game {
     // Mark level completed, calculate score & stars, and trigger Results or Grand Victory
     const { completed, total } = this.getObjectiveProgress();
     if (total > 0 && completed >= total) {
+      if (this.audio) {
+        this.audio.playLevelComplete();
+      }
       const results = this.calculateLevelResults();
       if (typeof this.onLevelComplete === "function") {
         this.onLevelComplete(this.level, results);
@@ -347,6 +354,9 @@ class Game {
       this.theodolites.forEach((inst) => {
         inst.sensitivity = settings.sensitivity;
       });
+    }
+    if (this.audio) {
+      this.audio.applySettings(settings);
     }
   }
 

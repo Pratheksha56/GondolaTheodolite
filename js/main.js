@@ -23,6 +23,13 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const game = new Game(canvas, hud);
+  const audio = new AudioManager();
+  game.audio = audio;
+
+  // Unlock Web Audio on first user interaction
+  const unlockAudio = () => audio.unlock();
+  document.addEventListener("pointerdown", unlockAudio, { once: true });
+  document.addEventListener("keydown", unlockAudio, { once: true });
 
   const toggleBtn = document.getElementById("btn-toggle");
   const resetBtn = document.getElementById("btn-reset");

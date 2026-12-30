@@ -48,7 +48,10 @@ class InputController {
     }
 
     if ((event.key === " " || event.key === "Enter") && !this.isBlocked()) {
-      this.game.lockActiveConnection();
+      const locked = this.game.lockActiveConnection();
+      if (!locked && this.game.audio) {
+        this.game.audio.playBlockedError();
+      }
     }
 
     this.keys.add(event.key.toLowerCase());
@@ -83,6 +86,9 @@ class InputController {
       for (const mirror of this.game.mirrors) {
         if (mirror.containsPoint(x, y)) {
           mirror.rotate45();
+          if (this.game.audio) {
+            this.game.audio.playMirrorSwitch();
+          }
           if (typeof this.game.mirrorSwitches === "number") {
             this.game.mirrorSwitches += 1;
           }
