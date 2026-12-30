@@ -19,25 +19,27 @@ const LevelConfigs = {
     tutorial: true,
   },
   2: {
-    name: "Alpine Ridge",
+    name: "Mirror Calibration",
+    windOverride: { base: 3.2, gust: 2.4 },
     theodolites: [
       { id: "TH-01", cableT: 0.24, isActive: true },
-      { id: "TH-02", cableT: 0.76, isActive: false },
     ],
     mirrors: [
-      { x: 640, y: 205, length: 90, angleDeg: 18, label: "M-01" },
+      { x: 640, y: 205, length: 92, angleDeg: 90, label: "M-01" },
     ],
     obstacles: [
-      { x: 640, y: 405, radius: 30 },
+      { x: 640, y: 315, radius: 34 },
     ],
-    gondolas: [
-      { id: "G-01", startT: 0.42, speed: 0.045, direction: 1, cabinColor: "#e11d48" },
-    ],
+    gondolas: [],
     targets: [
-      { x: 930, y: 295, radius: 22, label: "BEACON-A" },
-      { x: 350, y: 215, radius: 20, label: "BEACON-B" },
+      { x: 940, y: 295, radius: 24, label: "BEACON-A" },
     ],
-    tutorial: false,
+    tutorial: true,
+    tutorialSteps: {
+      default: "Level 2: Click M-01's ↻45° switch to redirect the laser around the rock",
+      aligned: "Reflected! Press SPACE (or Enter) to lock the viaduct connection",
+      complete: "Mirror Calibrated! Level 2 Complete — press Menu to try Level 3",
+    },
   },
   3: {
     name: "Misty Gorge",

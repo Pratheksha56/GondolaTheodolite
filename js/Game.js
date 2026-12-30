@@ -439,15 +439,20 @@ class Game {
   _renderTutorialBanner(ctx) {
     const { completed, total } = this.getObjectiveProgress();
     const isHit = this.targets && this.targets.some((t) => t.isHit && !t.isLocked);
+    const steps = (this.levelConfig && this.levelConfig.tutorialSteps) || {
+      default: "Level 1: Move mouse or press Arrow keys to aim TH-01 at BEACON-A",
+      aligned: "Target Aligned! Press SPACE (or Enter) to lock the viaduct connection",
+      complete: "Viaduct Locked! Level 1 Complete — press Menu to try Level 2",
+    };
 
-    let msg = "Level 1: Move mouse or press Arrow keys to aim TH-01 at BEACON-A";
+    let msg = steps.default;
     let accent = "#38bdf8";
 
     if (completed >= total && total > 0) {
-      msg = "Viaduct Locked! Level 1 Complete — press Menu to try Level 2";
+      msg = steps.complete;
       accent = "#fcd34d";
     } else if (isHit) {
-      msg = "Target Aligned! Press SPACE (or Enter) to lock the viaduct connection";
+      msg = steps.aligned;
       accent = "#4ade80";
     }
 
