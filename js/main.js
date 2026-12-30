@@ -13,8 +13,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const hud = {
     levelEl: document.getElementById("hud-level"),
     stateEl: document.getElementById("hud-state"),
+    instrumentEl: document.getElementById("hud-instrument"),
+    azimuthEl: document.getElementById("hud-azimuth"),
+    elevationEl: document.getElementById("hud-elevation"),
     fpsEl: document.getElementById("hud-fps"),
-    entitiesEl: document.getElementById("hud-entities"),
   };
 
   const game = new Game(canvas, hud);
@@ -57,15 +59,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Map pointer position to logical canvas coordinates to aim the active theodolite
-  canvas.addEventListener("mousemove", (event) => {
-    if (menu.isOpen || game.state !== GameConfig.STATES.RUNNING) return;
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = GameConfig.WIDTH / rect.width;
-    const scaleY = GameConfig.HEIGHT / rect.height;
-    const logicalX = (event.clientX - rect.left) * scaleX;
-    const logicalY = (event.clientY - rect.top) * scaleY;
-    game.aimActiveTheodoliteAt(logicalX, logicalY);
+  // Wire up centralized input controller (mouse aiming, arrow keys, A/D fine tuning, click-to-select)
+  game.inputController = new InputController({
+    canvas,
+    game,
+    isBlocked: () => menu.isOpen,
   });
 
   // Keyboard shortcuts: Escape / P to pause, Tab / 1 / 2 to switch theodolite

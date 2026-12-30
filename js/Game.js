@@ -75,6 +75,7 @@ class Game {
     this.level = 1;
     this.rafId = null;
     this.lastTimestamp = 0;
+    this.inputController = null;
 
     // FPS tracking
     this.frameCount = 0;
@@ -239,6 +240,11 @@ class Game {
         this.render();
       }
     }
+    if (typeof settings.sensitivity === "number" && this.theodolites) {
+      this.theodolites.forEach((inst) => {
+        inst.sensitivity = settings.sensitivity;
+      });
+    }
   }
 
   /**
@@ -280,11 +286,31 @@ class Game {
   }
 
   /**
-   * Update all GameGroups.
+   * Update all GameGroups and continuous player input.
    * @param {number} dt Delta time in seconds.
    */
   update(dt) {
+    if (this.inputController) {
+      this.inputController.update(dt);
+    }
     Object.values(this.groups).forEach((group) => group.update(dt));
+    this._updateAngleHud();
+  }
+
+  _updateAngleHud() {
+    const active = this.getActiveTheodolite();
+    if (!active) return;
+
+    if (this.hud.instrumentEl) {
+      this.hud.instrumentEl.textContent = active.id;
+    }
+    if (this.hud.azimuthEl) {
+      this.hud.azimuthEl.textContent = `${active.azimuth.toFixed(1).padStart(5, "0")}°`;
+    }
+    if (this.hud.elevationEl) {
+      const sign = active.elevation >= 0 ? "+" : "";
+      this.hud.elevationEl.textContent = `${sign}${active.elevation.toFixed(1)}°`;
+    }
   }
 
   /**
