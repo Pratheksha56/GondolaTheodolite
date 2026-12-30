@@ -202,13 +202,22 @@
               <span>Show Reference Grid</span>
               <input type="checkbox" id="setting-grid" checked />
             </label>
+            <label class="setting-row">
+              <span>Show Survey Guide</span>
+              <input type="checkbox" id="setting-guide" checked />
+            </label>
+            <label class="setting-row setting-range">
+              <span>Master Volume (<strong id="setting-volume-val">100%</strong>)</span>
+              <input type="range" id="setting-volume" min="0" max="1" step="0.1" value="1.0" />
+            </label>
             <label class="setting-row setting-range">
               <span>Aim Sensitivity (<strong id="setting-sensitivity-val">1.0x</strong>)</span>
               <input type="range" id="setting-sensitivity" min="0.5" max="2.0" step="0.1" value="1.0" />
             </label>
           </div>
 
-          <div class="screen-actions">
+          <div class="screen-actions" style="display:flex; gap:10px; justify-content:center;">
+            <button type="button" id="btn-reset-progress" class="menu-btn" style="max-width:190px; border-color:rgba(244,63,94,0.45); color:#fda4af;">Reset Progress</button>
             <button type="button" class="menu-btn btn-back" data-action="back">Back to Menu</button>
           </div>
         </div>

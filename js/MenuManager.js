@@ -70,8 +70,12 @@ class MenuManager {
     const sfxEl = document.getElementById("setting-sfx");
     const musicEl = document.getElementById("setting-music");
     const gridEl = document.getElementById("setting-grid");
+    const guideEl = document.getElementById("setting-guide");
+    const volEl = document.getElementById("setting-volume");
+    const volValEl = document.getElementById("setting-volume-val");
     const sensEl = document.getElementById("setting-sensitivity");
     const sensValEl = document.getElementById("setting-sensitivity-val");
+    const resetProgBtn = document.getElementById("btn-reset-progress");
 
     if (sfxEl) {
       sfxEl.addEventListener("change", () => {
@@ -91,12 +95,31 @@ class MenuManager {
         this._saveSettings();
       });
     }
+    if (guideEl) {
+      guideEl.addEventListener("change", () => {
+        this.settings.showGuide = guideEl.checked;
+        this._saveSettings();
+      });
+    }
+    if (volEl) {
+      volEl.addEventListener("input", () => {
+        const val = parseFloat(volEl.value);
+        this.settings.volume = val;
+        if (volValEl) volValEl.textContent = `${Math.round(val * 100)}%`;
+        this._saveSettings();
+      });
+    }
     if (sensEl) {
       sensEl.addEventListener("input", () => {
         const val = parseFloat(sensEl.value);
         this.settings.sensitivity = val;
         if (sensValEl) sensValEl.textContent = `${val.toFixed(1)}x`;
         this._saveSettings();
+      });
+    }
+    if (resetProgBtn) {
+      resetProgBtn.addEventListener("click", () => {
+        this.resetProgress();
       });
     }
   }
@@ -264,11 +287,22 @@ class MenuManager {
     }
   }
 
+  /**
+   * Reset all saved campaign progress (unlocks & scores) back to Level 1.
+   */
+  resetProgress() {
+    this.progress = { unlockedLevel: 1, completedLevels: [], levelScores: {} };
+    this._saveProgress();
+    this.updateLevelCards();
+  }
+
   _loadSettings() {
     const defaults = {
       sfx: true,
       music: true,
       showGrid: true,
+      showGuide: true,
+      volume: 1.0,
       sensitivity: 1.0,
     };
 
@@ -294,12 +328,18 @@ class MenuManager {
     const sfxEl = document.getElementById("setting-sfx");
     const musicEl = document.getElementById("setting-music");
     const gridEl = document.getElementById("setting-grid");
+    const guideEl = document.getElementById("setting-guide");
+    const volEl = document.getElementById("setting-volume");
+    const volValEl = document.getElementById("setting-volume-val");
     const sensEl = document.getElementById("setting-sensitivity");
     const sensValEl = document.getElementById("setting-sensitivity-val");
 
     if (sfxEl) sfxEl.checked = this.settings.sfx;
     if (musicEl) musicEl.checked = this.settings.music;
     if (gridEl) gridEl.checked = this.settings.showGrid;
+    if (guideEl) guideEl.checked = this.settings.showGuide;
+    if (volEl) volEl.value = String(this.settings.volume);
+    if (volValEl) volValEl.textContent = `${Math.round(this.settings.volume * 100)}%`;
     if (sensEl) sensEl.value = String(this.settings.sensitivity);
     if (sensValEl) sensValEl.textContent = `${this.settings.sensitivity.toFixed(1)}x`;
 

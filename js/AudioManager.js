@@ -9,6 +9,7 @@ class AudioManager {
     this.ctx = null;
     this.sfxEnabled = true;
     this.musicEnabled = true;
+    this.volume = 1.0;
     this.ambienceGain = null;
     this.ambienceStarted = false;
   }
@@ -34,17 +35,20 @@ class AudioManager {
     if (typeof settings.sfx === "boolean") {
       this.sfxEnabled = settings.sfx;
     }
+    if (typeof settings.volume === "number") {
+      this.volume = Math.max(0, Math.min(1, settings.volume));
+    }
     if (typeof settings.music === "boolean") {
       this.musicEnabled = settings.music;
-      if (this.ambienceGain && this.ctx) {
-        this.ambienceGain.gain.setTargetAtTime(
-          this.musicEnabled ? 0.045 : 0,
-          this.ctx.currentTime,
-          0.15
-        );
-      } else if (this.musicEnabled && this.ctx && !this.ambienceStarted) {
-        this._startAmbience();
-      }
+    }
+    if (this.ambienceGain && this.ctx) {
+      this.ambienceGain.gain.setTargetAtTime(
+        this.musicEnabled ? 0.045 * this.volume : 0,
+        this.ctx.currentTime,
+        0.15
+      );
+    } else if (this.musicEnabled && this.ctx && !this.ambienceStarted) {
+      this._startAmbience();
     }
   }
 
@@ -128,8 +132,8 @@ class AudioManager {
       osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
     }
 
-    gain.gain.setValueAtTime(volume, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    gain.gain.setValueAtTime(Math.max(0.0001, volume * this.volume), now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
     gain.connect(this.ctx.destination);

@@ -355,6 +355,9 @@ class Game {
         inst.sensitivity = settings.sensitivity;
       });
     }
+    if (typeof settings.showGuide === "boolean") {
+      this.showGuide = settings.showGuide;
+    }
     if (this.audio) {
       this.audio.applySettings(settings);
     }
@@ -502,8 +505,8 @@ class Game {
       ctx.restore();
     }
 
-    // Phase 11: Beginner-friendly tutorial hint banner for Level 1
-    if (this.levelConfig && this.levelConfig.tutorial) {
+    // Phase 11–15: Tutorial / survey guide banner (controlled by Settings toggle)
+    if (this.levelConfig && this.levelConfig.tutorial && this.showGuide !== false) {
       this._renderTutorialBanner(this.renderer.ctx);
     }
   }
