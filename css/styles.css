@@ -87,6 +87,23 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.stability-track {
+  width: 68px;
+  height: 5px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.stability-bar {
+  width: 85%;
+  height: 100%;
+  border-radius: 999px;
+  background: #4ade80;
+  transition: width 0.12s linear, background-color 0.2s ease;
+}
+
 /* In-game overlay buttons */
 #controls {
   position: absolute;

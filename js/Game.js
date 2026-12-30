@@ -448,9 +448,16 @@ class Game {
     }
     if (this.windSystem && this.hud.stabilityEl) {
       const stab = this.windSystem.stability;
-      this.hud.stabilityEl.textContent = `${stab}%`;
-      this.hud.stabilityEl.style.color =
+      const color =
         stab >= 70 ? "#4ade80" : stab >= 45 ? "#fbbf24" : "#fb7185";
+      this.hud.stabilityEl.textContent = `${stab}%`;
+      this.hud.stabilityEl.style.color = color;
+
+      const bar = document.getElementById("hud-stability-bar");
+      if (bar) {
+        bar.style.width = `${stab}%`;
+        bar.style.backgroundColor = color;
+      }
     }
   }
 
