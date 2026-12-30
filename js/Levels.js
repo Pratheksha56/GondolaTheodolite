@@ -72,26 +72,35 @@ const LevelConfigs = {
     },
   },
   4: {
-    name: "High Peak Observatory",
+    name: "Double Mirror Path",
+    windOverride: { base: 12.0, gust: 9.5 },
     theodolites: [
       { id: "TH-01", cableT: 0.22, isActive: true },
       { id: "TH-02", cableT: 0.78, isActive: false },
     ],
     mirrors: [
-      { x: 640, y: 190, length: 90, angleDeg: 20, label: "M-01" },
+      { x: 540, y: 185, length: 84, angleDeg: 90, label: "M-01" },
+      { x: 820, y: 185, length: 84, angleDeg: 45, label: "M-02" },
     ],
     obstacles: [
-      { x: 615, y: 380, radius: 32 },
-      { x: 785, y: 305, radius: 25 },
+      { x: 540, y: 345, radius: 34 },
+      { x: 700, y: 315, radius: 28 },
+      { x: 820, y: 395, radius: 26 },
     ],
     gondolas: [
       { id: "G-01", startT: 0.34, speed: 0.06, direction: 1, cabinColor: "#e11d48" },
       { id: "G-02", startT: 0.7, speed: 0.045, direction: -1, cabinColor: "#0284c7" },
     ],
     targets: [
-      { x: 955, y: 265, radius: 20, label: "BEACON-A" },
-      { x: 340, y: 200, radius: 19, label: "BEACON-B" },
+      { x: 960, y: 285, radius: 18, label: "BEACON-A" },
+      { x: 340, y: 205, radius: 17, label: "BEACON-B" },
     ],
-    tutorial: false,
+    tutorial: true,
+    crosswindChallenge: true,
+    tutorialSteps: {
+      default: "Level 4: Rotate M-01 & M-02 to chain reflections around obstacles during calm windows",
+      aligned: "Double-Reflection Aligned! Press SPACE to lock the viaduct connection",
+      complete: "Double Mirror Path Mastered! All 4 Levels Complete!",
+    },
   },
 };
