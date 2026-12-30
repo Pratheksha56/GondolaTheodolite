@@ -64,6 +64,14 @@ class WindSystem {
   }
 
   /**
+   * Returns true when wind speed drops into a favorable calm window.
+   * @returns {boolean}
+   */
+  isCalmWindow() {
+    return this.stability >= 65;
+  }
+
+  /**
    * Returns a compact directional arrow and formatted speed string.
    * @returns {string}
    */

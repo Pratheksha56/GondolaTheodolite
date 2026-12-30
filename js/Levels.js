@@ -42,7 +42,8 @@ const LevelConfigs = {
     },
   },
   3: {
-    name: "Misty Gorge",
+    name: "Crosswind Challenge",
+    windOverride: { base: 10.5, gust: 8.5 },
     theodolites: [
       { id: "TH-01", cableT: 0.24, isActive: true },
       { id: "TH-02", cableT: 0.76, isActive: false },
@@ -62,7 +63,13 @@ const LevelConfigs = {
       { x: 940, y: 280, radius: 21, label: "BEACON-A" },
       { x: 350, y: 210, radius: 20, label: "BEACON-B" },
     ],
-    tutorial: false,
+    tutorial: true,
+    crosswindChallenge: true,
+    tutorialSteps: {
+      default: "Level 3: Monitor Wind & Stability — wait for a CALM WINDOW to aim accurately",
+      aligned: "Target Aligned! Press SPACE to lock (lock in a CALM WINDOW for bonus precision)",
+      complete: "Crosswind Mastered! Level 3 Complete — press Menu to try Level 4",
+    },
   },
   4: {
     name: "High Peak Observatory",

@@ -448,11 +448,17 @@ class Game {
     let msg = steps.default;
     let accent = "#38bdf8";
 
+    const isCalm = this.windSystem && this.windSystem.isCalmWindow();
     if (completed >= total && total > 0) {
       msg = steps.complete;
       accent = "#fcd34d";
     } else if (isHit) {
-      msg = steps.aligned;
+      msg = isCalm && this.levelConfig.crosswindChallenge
+        ? "CALM WINDOW + ALIGNED! Press SPACE to lock with precision bonus"
+        : steps.aligned;
+      accent = "#4ade80";
+    } else if (this.levelConfig.crosswindChallenge && isCalm) {
+      msg = "CALM WINDOW OPEN — Stability high! Align & lock now";
       accent = "#4ade80";
     }
 
