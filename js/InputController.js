@@ -73,6 +73,16 @@ class InputController {
     if (this.isBlocked() || this.game.state !== GameConfig.STATES.RUNNING) return;
     const { x, y } = this._toLogicalCoords(event);
 
+    // Check if the player clicked a mirror panel or its interactive 45° switch
+    if (this.game.mirrors) {
+      for (const mirror of this.game.mirrors) {
+        if (mirror.containsPoint(x, y)) {
+          mirror.rotate45();
+          return;
+        }
+      }
+    }
+
     // Check if the player clicked directly on a theodolite to select it
     if (this.game.theodolites) {
       for (let i = 0; i < this.game.theodolites.length; i++) {

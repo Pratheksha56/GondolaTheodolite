@@ -73,14 +73,42 @@ class ReflectiveMirror extends Entity {
    * @param {object} options
    * @param {number} options.x Center X
    * @param {number} options.y Center Y
-   * @param {number} [options.length=78]
+   * @param {number} [options.length=84]
    * @param {number} [options.angleDeg=45] Mirror surface angle in degrees
+   * @param {string} [options.label="M-01"]
    */
-  constructor({ x, y, length = 78, angleDeg = 45 }) {
-    super({ x, y, id: `mirror-${Math.round(x)}-${Math.round(y)}` });
+  constructor({ x, y, length = 84, angleDeg = 45, label = "M-01" }) {
+    super({ x, y, id: `mirror-${label}` });
+    this.label = label;
     this.length = length;
     this.angleDeg = angleDeg;
+    this.targetAngleDeg = angleDeg;
     this.isHit = false;
+    this.isHovered = false;
+    this.switchOffset = { x: 0, y: 52 };
+    this.switchRadius = 15;
+  }
+
+  /**
+   * Rotate mirror by 45 degrees (smoothly animated in update).
+   */
+  rotate45() {
+    this.targetAngleDeg = (this.targetAngleDeg + 45) % 360;
+  }
+
+  /**
+   * Check whether a logical point hits the mirror panel or its interactive switch.
+   * @param {number} px
+   * @param {number} py
+   * @returns {boolean}
+   */
+  containsPoint(px, py) {
+    const swX = this.x + this.switchOffset.x;
+    const swY = this.y + this.switchOffset.y;
+    if (Math.hypot(px - swX, py - swY) <= this.switchRadius + 6) {
+      return true;
+    }
+    return Math.hypot(px - this.x, py - this.y) <= this.length * 0.52;
   }
 
   getEndpoints() {
@@ -99,12 +127,36 @@ class ReflectiveMirror extends Entity {
     return { x: -Math.sin(rad), y: Math.cos(rad) };
   }
 
+  update(dt) {
+    // Smoothly interpolate toward targetAngleDeg
+    let diff = this.targetAngleDeg - this.angleDeg;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+
+    if (Math.abs(diff) < 0.25) {
+      this.angleDeg = ((this.targetAngleDeg % 360) + 360) % 360;
+    } else {
+      this.angleDeg =
+        ((this.angleDeg + diff * Math.min(1, dt * 12)) % 360 + 360) % 360;
+    }
+  }
+
   render(ctx) {
     const { x1, y1, x2, y2 } = this.getEndpoints();
+    const normal = this.getNormal();
+
+    // Subtle mounting bracket halo
+    ctx.strokeStyle = this.isHit
+      ? "rgba(125, 211, 252, 0.35)"
+      : "rgba(148, 163, 184, 0.2)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.length * 0.54, 0, Math.PI * 2);
+    ctx.stroke();
 
     // Metallic backing frame
     ctx.strokeStyle = "#475569";
-    ctx.lineWidth = 10;
+    ctx.lineWidth = 11;
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(x1, y1);
@@ -112,18 +164,59 @@ class ReflectiveMirror extends Entity {
     ctx.stroke();
 
     // Reflective glass face
-    ctx.strokeStyle = this.isHit ? "#7dd3fc" : "#cbd5e1";
+    ctx.strokeStyle = this.isHit ? "#7dd3fc" : "#e2e8f0";
     ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
 
-    // Center glint
-    ctx.fillStyle = this.isHit ? "#e0f2fe" : "#94a3b8";
+    // Normal vector tick (visual cue for true angle of incidence)
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
     ctx.beginPath();
-    ctx.arc(this.x, this.y, 3.5, 0, Math.PI * 2);
+    ctx.moveTo(this.x, this.y);
+    ctx.lineTo(this.x + normal.x * 20, this.y + normal.y * 20);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Center pivot pin
+    ctx.fillStyle = this.isHit ? "#38bdf8" : "#f59e0b";
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, 4, 0, Math.PI * 2);
     ctx.fill();
+
+    // Interactive 45-degree rotation switch below the mirror
+    const swX = this.x + this.switchOffset.x;
+    const swY = this.y + this.switchOffset.y;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+    ctx.strokeStyle = this.isHit ? "#38bdf8" : "rgba(148, 163, 184, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(swX, swY, this.switchRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "700 10px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("↻45°", swX, swY + 0.5);
+
+    // Orientation badge
+    const displayDeg = `${Math.round(this.targetAngleDeg)
+      .toString()
+      .padStart(3, "0")}°`;
+    ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+    ctx.beginPath();
+    ctx.roundRect(this.x - 44, swY + 19, 88, 18, 5);
+    ctx.fill();
+
+    ctx.fillStyle = this.isHit ? "#7dd3fc" : "#cbd5e1";
+    ctx.font = "600 10px ui-monospace, SFMono-Regular, monospace";
+    ctx.fillText(`${this.label} • ${displayDeg}`, this.x, swY + 28);
+    ctx.textBaseline = "alphabetic";
   }
 }
 
