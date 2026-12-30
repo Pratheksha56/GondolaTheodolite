@@ -57,7 +57,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Keyboard shortcut: Escape / P to pause or return from submenus
+  // Map pointer position to logical canvas coordinates to aim the active theodolite
+  canvas.addEventListener("mousemove", (event) => {
+    if (menu.isOpen || game.state !== GameConfig.STATES.RUNNING) return;
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = GameConfig.WIDTH / rect.width;
+    const scaleY = GameConfig.HEIGHT / rect.height;
+    const logicalX = (event.clientX - rect.left) * scaleX;
+    const logicalY = (event.clientY - rect.top) * scaleY;
+    game.aimActiveTheodoliteAt(logicalX, logicalY);
+  });
+
+  // Keyboard shortcuts: Escape / P to pause, Tab / 1 / 2 to switch theodolite
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       if (menu.isOpen) {
@@ -75,6 +86,13 @@ document.addEventListener("DOMContentLoaded", () => {
         toggleBtn.textContent =
           game.state === GameConfig.STATES.RUNNING ? "Pause" : "Resume";
       }
+    } else if (!menu.isOpen && event.key === "Tab") {
+      event.preventDefault();
+      game.switchTheodolite();
+    } else if (!menu.isOpen && event.key === "1") {
+      game.switchTheodolite(0);
+    } else if (!menu.isOpen && event.key === "2") {
+      game.switchTheodolite(1);
     }
   });
 

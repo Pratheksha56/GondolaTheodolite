@@ -114,12 +114,72 @@ class Game {
     this.cableSystem = new CableSystem();
     this.groups.world.add(this.cableSystem);
 
+    // Phase 4: Cable-mounted theodolite instruments
+    this.theodolites = [
+      new Theodolite({
+        id: "TH-01",
+        cableSystem: this.cableSystem,
+        cableT: 0.24,
+        isActive: true,
+      }),
+      new Theodolite({
+        id: "TH-02",
+        cableSystem: this.cableSystem,
+        cableT: 0.76,
+        isActive: false,
+      }),
+    ];
+    this.activeTheodoliteIndex = 0;
+    this.theodolites.forEach((inst) => this.groups.foreground.add(inst));
+
     // Place a centered reticle marker to verify aim alignment over the cableway
     this.groups.ui.add(
       new ReticleMarker(GameConfig.WIDTH / 2, GameConfig.HEIGHT / 2 - 40)
     );
 
     this._updateHud();
+  }
+
+  /**
+   * Return the currently active theodolite instrument.
+   * @returns {Theodolite|null}
+   */
+  getActiveTheodolite() {
+    if (!this.theodolites || this.theodolites.length === 0) return null;
+    return this.theodolites[this.activeTheodoliteIndex] || this.theodolites[0];
+  }
+
+  /**
+   * Switch active control to the next theodolite (or a specific index).
+   * @param {number} [index]
+   */
+  switchTheodolite(index) {
+    if (!this.theodolites || this.theodolites.length === 0) return;
+    if (typeof index === "number") {
+      this.activeTheodoliteIndex = Math.max(
+        0,
+        Math.min(this.theodolites.length - 1, index)
+      );
+    } else {
+      this.activeTheodoliteIndex =
+        (this.activeTheodoliteIndex + 1) % this.theodolites.length;
+    }
+
+    this.theodolites.forEach((inst, i) => {
+      inst.isActive = i === this.activeTheodoliteIndex;
+    });
+  }
+
+  /**
+   * Aim the active theodolite at a point in logical canvas coordinates.
+   * @param {number} x
+   * @param {number} y
+   */
+  aimActiveTheodoliteAt(x, y) {
+    const active = this.getActiveTheodolite();
+    if (active) {
+      active.aimAt(x, y);
+    }
   }
 
   /**
