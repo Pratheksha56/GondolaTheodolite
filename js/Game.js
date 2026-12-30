@@ -143,6 +143,11 @@ class Game {
     this.targets = cfg.targets.map((t) => new SurveyTarget(t));
     this.lockedConnections = [];
 
+    // Phase 17: Per-level scoring telemetry
+    this.levelElapsed = 0;
+    this.mirrorSwitches = 0;
+    this.calmLocks = 0;
+
     this.mirrors.forEach((m) => this.groups.world.add(m));
     this.obstacles.forEach((o) => this.groups.world.add(o));
     this.targets.forEach((t) => this.groups.world.add(t));
@@ -178,6 +183,11 @@ class Game {
     const hitTarget = this.targets.find((t) => t.isHit && !t.isLocked);
     if (!hitTarget) return false;
 
+    const isCalm = this.windSystem ? this.windSystem.isCalmWindow() : true;
+    if (isCalm) {
+      this.calmLocks += 1;
+    }
+
     hitTarget.lock();
     this.lockedConnections.push({
       targetId: hitTarget.id,
@@ -185,22 +195,50 @@ class Game {
     });
     this._updateHud();
 
-    // Mark level completed and trigger Grand Victory after Level 5
+    // Mark level completed, calculate score & stars, and trigger Results or Grand Victory
     const { completed, total } = this.getObjectiveProgress();
     if (total > 0 && completed >= total) {
+      const results = this.calculateLevelResults();
       if (typeof this.onLevelComplete === "function") {
-        this.onLevelComplete(this.level);
+        this.onLevelComplete(this.level, results);
       }
       if (
         this.levelConfig &&
         this.levelConfig.isFinalLevel &&
         typeof this.onVictory === "function"
       ) {
-        window.setTimeout(() => this.onVictory(), 900);
+        window.setTimeout(() => this.onVictory(results), 900);
+      } else if (typeof this.onShowResults === "function") {
+        window.setTimeout(() => this.onShowResults(this.level, results), 700);
       }
     }
 
     return true;
+  }
+
+  /**
+   * Calculate score (time, switch efficiency, wind management) and 1–3 star rating.
+   * @returns {{level: number, score: number, stars: number, timeSec: number, switches: number, calmLocks: number, totalTargets: number}}
+   */
+  calculateLevelResults() {
+    const baseScore = 500;
+    const timeBonus = Math.max(0, Math.round(500 - this.levelElapsed * 6));
+    const switchPenalty = Math.max(0, (this.mirrorSwitches - 2) * 35);
+    const efficiencyBonus = Math.max(0, 300 - switchPenalty);
+    const windBonus = this.calmLocks * 200;
+
+    const score = baseScore + timeBonus + efficiencyBonus + windBonus;
+    const stars = score >= 1250 ? 3 : score >= 900 ? 2 : 1;
+
+    return {
+      level: this.level,
+      score,
+      stars,
+      timeSec: this.levelElapsed,
+      switches: this.mirrorSwitches,
+      calmLocks: this.calmLocks,
+      totalTargets: this.targets ? this.targets.length : 1,
+    };
   }
 
   /**
@@ -355,6 +393,7 @@ class Game {
    * @param {number} dt Delta time in seconds.
    */
   update(dt) {
+    this.levelElapsed += dt;
     if (this.windSystem) {
       this.windSystem.update(dt);
     }

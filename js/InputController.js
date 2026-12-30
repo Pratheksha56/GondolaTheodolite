@@ -83,6 +83,9 @@ class InputController {
       for (const mirror of this.game.mirrors) {
         if (mirror.containsPoint(x, y)) {
           mirror.rotate45();
+          if (typeof this.game.mirrorSwitches === "number") {
+            this.game.mirrorSwitches += 1;
+          }
           return;
         }
       }

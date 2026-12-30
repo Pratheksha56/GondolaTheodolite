@@ -39,14 +39,52 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   });
 
-  game.onLevelComplete = (level) => {
-    menu.completeLevel(level);
+  game.onLevelComplete = (level, results) => {
+    menu.completeLevel(level, results);
+  };
+
+  let lastFinishedLevel = 1;
+  game.onShowResults = (level, results) => {
+    lastFinishedLevel = level;
+    game.pause();
+    const titleEl = document.getElementById("results-title");
+    const starsEl = document.getElementById("results-stars");
+    const scoreEl = document.getElementById("results-score");
+    const timeEl = document.getElementById("results-time");
+    const switchesEl = document.getElementById("results-switches");
+    const calmEl = document.getElementById("results-calm");
+    const totalEl = document.getElementById("results-total");
+
+    if (titleEl) titleEl.textContent = `Level ${level} Complete`;
+    if (starsEl) starsEl.textContent = "★".repeat(results.stars) + "☆".repeat(3 - results.stars);
+    if (scoreEl) scoreEl.textContent = String(results.score);
+    if (timeEl) timeEl.textContent = `${results.timeSec.toFixed(1)}s`;
+    if (switchesEl) switchesEl.textContent = String(results.switches);
+    if (calmEl) calmEl.textContent = `${results.calmLocks} / ${results.totalTargets}`;
+    if (totalEl) totalEl.textContent = String(menu.getTotalScore());
+
+    menu.showScreen("results", { pushHistory: false });
   };
 
   game.onVictory = () => {
     game.pause();
+    const vScoreEl = document.getElementById("victory-total-score");
+    if (vScoreEl) vScoreEl.textContent = String(menu.getTotalScore());
     menu.showScreen("victory", { pushHistory: false });
   };
+
+  const nextLevelBtn = document.getElementById("btn-next-level");
+  const replayLevelBtn = document.getElementById("btn-replay-level");
+  if (nextLevelBtn) {
+    nextLevelBtn.addEventListener("click", () => {
+      menu.startLevel(Math.min(5, lastFinishedLevel + 1));
+    });
+  }
+  if (replayLevelBtn) {
+    replayLevelBtn.addEventListener("click", () => {
+      menu.startLevel(lastFinishedLevel);
+    });
+  }
 
   if (toggleBtn) {
     toggleBtn.addEventListener("click", () => {

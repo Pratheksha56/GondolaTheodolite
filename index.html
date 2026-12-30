@@ -80,7 +80,7 @@
       <section id="screen-level-select" class="menu-screen" data-screen="level-select">
         <div class="menu-card wide-card">
           <h2 class="screen-title">Level Selection</h2>
-          <p class="screen-desc">Choose a survey station to begin.</p>
+          <p class="screen-desc">Choose a survey station to begin. &middot; Total Campaign Score: <strong id="total-campaign-score">0</strong></p>
 
           <div class="level-grid">
             <button type="button" class="level-card" data-level="1">
@@ -222,6 +222,27 @@
         </div>
       </section>
 
+      <!-- Level Results Screen -->
+      <section id="screen-results" class="menu-screen" data-screen="results">
+        <div class="menu-card">
+          <div class="menu-badge">Level Complete</div>
+          <h2 id="results-title" class="screen-title">Level 1 Complete</h2>
+          <div id="results-stars" style="font-size: 2rem; color: #fcd34d; margin: 8px 0;">★★★</div>
+          <div class="credits-list" style="margin: 14px 0;">
+            <div class="credit-row"><span class="credit-role">Score Earned</span><span id="results-score" class="credit-name">0</span></div>
+            <div class="credit-row"><span class="credit-role">Completion Time</span><span id="results-time" class="credit-name">0.0s</span></div>
+            <div class="credit-row"><span class="credit-role">Mirror Switches</span><span id="results-switches" class="credit-name">0</span></div>
+            <div class="credit-row"><span class="credit-role">Calm Window Locks</span><span id="results-calm" class="credit-name">0 / 1</span></div>
+            <div class="credit-row"><span class="credit-role">Total Campaign Score</span><span id="results-total" class="credit-name">0</span></div>
+          </div>
+          <div class="menu-nav">
+            <button type="button" id="btn-next-level" class="menu-btn menu-btn-primary">Next Level</button>
+            <button type="button" id="btn-replay-level" class="menu-btn">Replay Level</button>
+            <button type="button" class="menu-btn" data-navigate="level-select">Level Selection</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Grand Victory Screen -->
       <section id="screen-victory" class="menu-screen" data-screen="victory">
         <div class="menu-card">
@@ -229,6 +250,7 @@
           <h2 class="game-title">Grand <span>Victory</span></h2>
           <p class="game-subtitle">
             All mountain viaducts are locked and the alpine theodolite network is online!
+            <br />Final Campaign Score: <strong id="victory-total-score">0</strong>
           </p>
           <div class="menu-nav">
             <button type="button" class="menu-btn menu-btn-primary" data-action="start-game">Play Again</button>

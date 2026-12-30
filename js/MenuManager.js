@@ -166,19 +166,40 @@ class MenuManager {
   }
 
   /**
-   * Mark a level as completed and unlock the next level (up to maxLevels = 5).
+   * Mark a level as completed, record best score/stars, and unlock the next level.
    * @param {number} level
+   * @param {object} [results]
    */
-  completeLevel(level) {
+  completeLevel(level, results = null) {
     if (level < 1 || level > this.maxLevels) return;
     if (!this.progress.completedLevels.includes(level)) {
       this.progress.completedLevels.push(level);
+    }
+    if (results && typeof results.score === "number") {
+      const prev = this.progress.levelScores[level] || { score: 0, stars: 0 };
+      if (results.score > prev.score) {
+        this.progress.levelScores[level] = {
+          score: results.score,
+          stars: results.stars,
+        };
+      }
     }
     if (level < this.maxLevels && level + 1 > this.progress.unlockedLevel) {
       this.progress.unlockedLevel = level + 1;
     }
     this._saveProgress();
     this.updateLevelCards();
+  }
+
+  /**
+   * Total campaign score summed from best scores across completed levels.
+   * @returns {number}
+   */
+  getTotalScore() {
+    return Object.values(this.progress.levelScores || {}).reduce(
+      (sum, entry) => sum + (Number(entry.score) || 0),
+      0
+    );
   }
 
   /**
@@ -193,9 +214,11 @@ class MenuManager {
 
       card.classList.remove("is-locked", "is-unlocked", "is-completed");
       if (isCompleted) {
+        const entry = this.progress.levelScores[level] || { score: 0, stars: 1 };
+        const starStr = "★".repeat(entry.stars) + "☆".repeat(3 - entry.stars);
         card.classList.add("is-completed");
         card.disabled = false;
-        if (statusEl) statusEl.textContent = "COMPLETED";
+        if (statusEl) statusEl.textContent = `${starStr} · ${entry.score}`;
       } else if (isUnlocked) {
         card.classList.add("is-unlocked");
         card.disabled = false;
@@ -206,10 +229,15 @@ class MenuManager {
         if (statusEl) statusEl.textContent = "LOCKED";
       }
     });
+
+    const totalScoreEl = document.getElementById("total-campaign-score");
+    if (totalScoreEl) {
+      totalScoreEl.textContent = String(this.getTotalScore());
+    }
   }
 
   _loadProgress() {
-    const defaults = { unlockedLevel: 1, completedLevels: [] };
+    const defaults = { unlockedLevel: 1, completedLevels: [], levelScores: {} };
     try {
       const saved = localStorage.getItem(this.progressKey);
       if (!saved) return defaults;
@@ -219,6 +247,9 @@ class MenuManager {
         completedLevels: Array.isArray(parsed.completedLevels)
           ? parsed.completedLevels.filter((n) => n >= 1 && n <= this.maxLevels)
           : [],
+        levelScores: parsed.levelScores && typeof parsed.levelScores === "object"
+          ? parsed.levelScores
+          : {},
       };
     } catch {
       return defaults;
