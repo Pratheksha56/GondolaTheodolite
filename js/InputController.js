@@ -40,10 +40,15 @@ class InputController {
         "ArrowUp",
         "ArrowDown",
         "Tab",
+        " ",
       ].includes(event.key) &&
       !this.isBlocked()
     ) {
       event.preventDefault();
+    }
+
+    if ((event.key === " " || event.key === "Enter") && !this.isBlocked()) {
+      this.game.lockActiveConnection();
     }
 
     this.keys.add(event.key.toLowerCase());

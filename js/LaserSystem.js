@@ -17,54 +17,87 @@ class SurveyTarget extends Entity {
     this.radius = radius;
     this.label = label;
     this.isHit = false;
+    this.isLocked = false;
     this.pulse = 0;
   }
 
+  /**
+   * Lock this target endpoint as a completed viaduct connection.
+   */
+  lock() {
+    this.isLocked = true;
+    this.isHit = true;
+  }
+
   update(dt) {
-    this.pulse += dt * (this.isHit ? 6.0 : 2.0);
+    this.pulse += dt * (this.isHit || this.isLocked ? 6.0 : 2.0);
   }
 
   render(ctx) {
     const { x, y, radius } = this;
+    const active = this.isHit || this.isLocked;
 
-    // Expanding glow ring when aligned
-    if (this.isHit) {
-      const glowR = radius + 8 + Math.sin(this.pulse) * 5;
-      ctx.strokeStyle = "rgba(34, 197, 94, 0.7)";
-      ctx.lineWidth = 3;
+    // Expanding glow ring when aligned or locked
+    if (active) {
+      const glowR = radius + 8 + Math.sin(this.pulse) * (this.isLocked ? 3 : 5);
+      ctx.strokeStyle = this.isLocked
+        ? "rgba(245, 158, 11, 0.85)"
+        : "rgba(34, 197, 94, 0.7)";
+      ctx.lineWidth = this.isLocked ? 3.5 : 3;
       ctx.beginPath();
       ctx.arc(x, y, glowR, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     // Concentric target rings
-    ctx.fillStyle = this.isHit ? "#14532d" : "#1e293b";
-    ctx.strokeStyle = this.isHit ? "#22c55e" : "#f59e0b";
+    ctx.fillStyle = this.isLocked
+      ? "#451a03"
+      : active
+        ? "#14532d"
+        : "#1e293b";
+    ctx.strokeStyle = this.isLocked
+      ? "#f59e0b"
+      : active
+        ? "#22c55e"
+        : "#f59e0b";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = this.isHit ? "#4ade80" : "#f8fafc";
+    ctx.fillStyle = this.isLocked
+      ? "#fcd34d"
+      : active
+        ? "#4ade80"
+        : "#f8fafc";
     ctx.beginPath();
     ctx.arc(x, y, radius * 0.56, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = this.isHit ? "#22c55e" : "#ef4444";
+    ctx.fillStyle = this.isLocked
+      ? "#d97706"
+      : active
+        ? "#22c55e"
+        : "#ef4444";
     ctx.beginPath();
     ctx.arc(x, y, radius * 0.25, 0, Math.PI * 2);
     ctx.fill();
 
     // Label
-    ctx.fillStyle = this.isHit ? "#4ade80" : "#f1f5f9";
+    ctx.fillStyle = this.isLocked
+      ? "#fcd34d"
+      : active
+        ? "#4ade80"
+        : "#f1f5f9";
     ctx.font = "700 10.5px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(
-      this.isHit ? `${this.label} • ALIGNED` : this.label,
-      x,
-      y + radius + 16
-    );
+    const statusText = this.isLocked
+      ? `${this.label} • LOCKED`
+      : this.isHit
+        ? `${this.label} • PRESS SPACE`
+        : this.label;
+    ctx.fillText(statusText, x, y + radius + 16);
   }
 }
 

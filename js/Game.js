@@ -135,14 +135,16 @@ class Game {
 
     // Phase 6: Reflective mirrors, blocking obstacles, survey targets, and laser beam
     this.mirrors = [
-      new ReflectiveMirror({ x: 640, y: 205, length: 90, angleDeg: 18 }),
+      new ReflectiveMirror({ x: 640, y: 205, length: 90, angleDeg: 18, label: "M-01" }),
     ];
     this.obstacles = [
       new Obstacle({ x: 640, y: 405, radius: 30 }),
     ];
     this.targets = [
       new SurveyTarget({ x: 930, y: 295, radius: 22, label: "BEACON-A" }),
+      new SurveyTarget({ x: 350, y: 215, radius: 20, label: "BEACON-B" }),
     ];
+    this.lockedConnections = [];
 
     this.mirrors.forEach((m) => this.groups.world.add(m));
     this.obstacles.forEach((o) => this.groups.world.add(o));
@@ -166,6 +168,36 @@ class Game {
   getActiveTheodolite() {
     if (!this.theodolites || this.theodolites.length === 0) return null;
     return this.theodolites[this.activeTheodoliteIndex] || this.theodolites[0];
+  }
+
+  /**
+   * Lock the currently aligned target endpoint as a completed viaduct connection.
+   * @returns {boolean} True if a new target was locked.
+   */
+  lockActiveConnection() {
+    if (!this.targets || !this.laserBeam) return false;
+    const hitTarget = this.targets.find((t) => t.isHit && !t.isLocked);
+    if (!hitTarget) return false;
+
+    hitTarget.lock();
+    this.lockedConnections.push({
+      targetId: hitTarget.id,
+      segments: this.laserBeam.segments.map((s) => ({ ...s })),
+    });
+    this._updateHud();
+    return true;
+  }
+
+  /**
+   * Return the number of locked objectives and total targets.
+   * @returns {{completed: number, total: number}}
+   */
+  getObjectiveProgress() {
+    const total = this.targets ? this.targets.length : 0;
+    const completed = this.targets
+      ? this.targets.filter((t) => t.isLocked).length
+      : 0;
+    return { completed, total };
   }
 
   /**
@@ -329,13 +361,42 @@ class Game {
       const sign = active.elevation >= 0 ? "+" : "";
       this.hud.elevationEl.textContent = `${sign}${active.elevation.toFixed(1)}°`;
     }
+    if (this.hud.objectivesEl) {
+      const { completed, total } = this.getObjectiveProgress();
+      this.hud.objectivesEl.textContent = `${completed} / ${total}`;
+    }
   }
 
   /**
-   * Render all GameGroups via the Renderer.
+   * Render all GameGroups and locked viaduct connections via the Renderer.
    */
   render() {
     this.renderer.renderGroups(Object.values(this.groups));
+
+    // Render locked viaduct connection beams persistently in gold
+    if (this.lockedConnections && this.lockedConnections.length > 0) {
+      const ctx = this.renderer.ctx;
+      ctx.save();
+      ctx.lineCap = "round";
+      for (const conn of this.lockedConnections) {
+        for (const seg of conn.segments) {
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+          ctx.lineWidth = 9;
+          ctx.beginPath();
+          ctx.moveTo(seg.x1, seg.y1);
+          ctx.lineTo(seg.x2, seg.y2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#fcd34d";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(seg.x1, seg.y1);
+          ctx.lineTo(seg.x2, seg.y2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
   }
 
   _updateFps(rawDt) {
