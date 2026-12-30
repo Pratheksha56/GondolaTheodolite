@@ -85,16 +85,21 @@ class Theodolite extends Entity {
     return (-this.elevation * Math.PI) / 180 * (this.azimuth > 90 && this.azimuth < 270 ? -1 : 1);
   }
 
-  update(dt) {
+  update(dt, wind = null) {
     const pos = this.cableSystem.getPointAt(this.cableT);
     this.x = pos.x;
     this.y = pos.y;
 
-    // Gentle wind-induced pendulum sway of the suspended mount
-    this.swayTime += dt * 1.1;
-    const swayX = Math.sin(this.swayTime) * 1.8;
+    // Wind-induced pendulum sway of the suspended mount
+    const windSpeed = wind ? wind.speed : 2.5;
+    const windDir = wind ? wind.direction : 1;
+    this.swayTime += dt * (1.1 + windSpeed * 0.08);
+    const swayAmp = 1.6 + windSpeed * 0.42;
+    const swayX = Math.sin(this.swayTime) * swayAmp + windDir * windSpeed * 0.16;
+    const swayY = Math.abs(Math.sin(this.swayTime * 0.7)) * (windSpeed * 0.08);
+
     this.pivotX = pos.x + swayX;
-    this.pivotY = pos.y + this.mountDrop;
+    this.pivotY = pos.y + this.mountDrop + swayY;
   }
 
   render(ctx) {

@@ -104,6 +104,7 @@ class Game {
     Object.values(this.groups).forEach((group) => group.clear());
 
     // Phase 3: Alpine mountain environment (sky, clouds, ridges, cliffs, valley, haze)
+    this.windSystem = new WindSystem(this.level);
     this.environment = new AlpineEnvironment(
       GameConfig.WIDTH,
       GameConfig.HEIGHT,
@@ -340,10 +341,31 @@ class Game {
    * @param {number} dt Delta time in seconds.
    */
   update(dt) {
+    if (this.windSystem) {
+      this.windSystem.update(dt);
+    }
     if (this.inputController) {
       this.inputController.update(dt);
     }
-    Object.values(this.groups).forEach((group) => group.update(dt));
+    if (this.environment) {
+      this.environment.update(dt, this.windSystem);
+    }
+    if (this.cableSystem) {
+      this.cableSystem.update(dt, this.windSystem);
+    }
+    if (this.theodolites) {
+      this.theodolites.forEach((inst) => inst.update(dt, this.windSystem));
+    }
+    if (this.mirrors) {
+      this.mirrors.forEach((m) => m.update(dt));
+    }
+    if (this.targets) {
+      this.targets.forEach((t) => t.update(dt));
+    }
+    if (this.laserBeam) {
+      this.laserBeam.update(dt);
+    }
+    this.groups.ui.update(dt);
     this._updateAngleHud();
   }
 
@@ -364,6 +386,15 @@ class Game {
     if (this.hud.objectivesEl) {
       const { completed, total } = this.getObjectiveProgress();
       this.hud.objectivesEl.textContent = `${completed} / ${total}`;
+    }
+    if (this.windSystem && this.hud.windEl) {
+      this.hud.windEl.textContent = this.windSystem.getTelemetryLabel();
+    }
+    if (this.windSystem && this.hud.stabilityEl) {
+      const stab = this.windSystem.stability;
+      this.hud.stabilityEl.textContent = `${stab}%`;
+      this.hud.stabilityEl.style.color =
+        stab >= 70 ? "#4ade80" : stab >= 45 ? "#fbbf24" : "#fb7185";
     }
   }
 

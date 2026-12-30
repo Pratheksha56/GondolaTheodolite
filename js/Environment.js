@@ -140,22 +140,26 @@ class AlpineEnvironment extends Entity {
     return list;
   }
 
-  update(dt) {
+  update(dt, wind = null) {
     this.time += dt;
+    const windBoost = wind ? wind.signedSpeed * 1.6 : 0;
 
-    // Drift clouds gently left-to-right with wraparound
+    // Drift clouds gently with wind direction & speed
     for (const cloud of this.clouds) {
-      cloud.x += cloud.speed * dt;
+      cloud.x += (cloud.speed + windBoost * 0.45) * dt;
       if (cloud.x - 160 * cloud.scale > this.width) {
         cloud.x = -160 * cloud.scale;
+      } else if (cloud.x + 160 * cloud.scale < 0) {
+        cloud.x = this.width + 160 * cloud.scale;
       }
     }
 
-    // Drift atmospheric snow/mist particles
+    // Drift atmospheric snow/mist particles with crosswind
     for (const p of this.particles) {
-      p.x += p.vx * dt;
+      p.x += (p.vx + windBoost * 2.1) * dt;
       p.y += p.vy * dt;
       if (p.x > this.width + 10) p.x = -10;
+      else if (p.x < -10) p.x = this.width + 10;
       if (p.y > this.height + 10) p.y = -10;
     }
   }
@@ -431,6 +435,7 @@ class CableSystem extends Entity {
       { x: 1110, baseY: 448, height: 162, topWidth: 18, baseWidth: 38 },
     ];
 
+    this.baseCableSag = 92;
     this.cableSag = 92;
     this.pulleyAngle = 0;
   }
@@ -459,8 +464,11 @@ class CableSystem extends Entity {
     };
   }
 
-  update(dt) {
+  update(dt, wind = null) {
     this.pulleyAngle += dt * 1.4;
+    if (wind) {
+      this.cableSag = this.baseCableSag + wind.swayOffset * 0.9;
+    }
   }
 
   render(ctx) {

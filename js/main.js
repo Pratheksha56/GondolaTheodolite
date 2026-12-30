@@ -17,6 +17,8 @@ document.addEventListener("DOMContentLoaded", () => {
     azimuthEl: document.getElementById("hud-azimuth"),
     elevationEl: document.getElementById("hud-elevation"),
     objectivesEl: document.getElementById("hud-objectives"),
+    windEl: document.getElementById("hud-wind"),
+    stabilityEl: document.getElementById("hud-stability"),
     fpsEl: document.getElementById("hud-fps"),
   };
 
