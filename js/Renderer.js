@@ -14,6 +14,7 @@ class Renderer {
     this.logicalWidth = logicalWidth;
     this.logicalHeight = logicalHeight;
     this.dpr = 1;
+    this.showGrid = true;
 
     this.resize();
   }
@@ -45,19 +46,21 @@ class Renderer {
     ctx.fillRect(0, 0, w, h);
 
     // Subtle reference grid
-    const gridSize = 64;
-    ctx.strokeStyle = COLORS.GRID;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = gridSize; x < w; x += gridSize) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
+    if (this.showGrid) {
+      const gridSize = 64;
+      ctx.strokeStyle = COLORS.GRID;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = gridSize; x < w; x += gridSize) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (let y = gridSize; y < h; y += gridSize) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.stroke();
     }
-    for (let y = gridSize; y < h; y += gridSize) {
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-    }
-    ctx.stroke();
 
     // Horizon reference line
     const horizonY = h * 0.72;

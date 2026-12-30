@@ -72,6 +72,7 @@ class Game {
     this.hud = hud;
 
     this.state = GameConfig.STATES.READY;
+    this.level = 1;
     this.rafId = null;
     this.lastTimestamp = 0;
 
@@ -147,6 +148,28 @@ class Game {
   }
 
   /**
+   * Load a level and reset the scene.
+   * @param {number} level
+   */
+  loadLevel(level) {
+    this.level = level;
+    this.reset();
+  }
+
+  /**
+   * Apply updated settings from the menu.
+   * @param {object} settings
+   */
+  applySettings(settings) {
+    if (typeof settings.showGrid === "boolean") {
+      this.renderer.showGrid = settings.showGrid;
+      if (this.state !== GameConfig.STATES.RUNNING) {
+        this.render();
+      }
+    }
+  }
+
+  /**
    * Reset the scene and restart the loop.
    */
   reset() {
@@ -212,6 +235,9 @@ class Game {
   }
 
   _updateHud() {
+    if (this.hud.levelEl) {
+      this.hud.levelEl.textContent = String(this.level);
+    }
     if (this.hud.stateEl) {
       this.hud.stateEl.textContent =
         this.state.charAt(0).toUpperCase() + this.state.slice(1);

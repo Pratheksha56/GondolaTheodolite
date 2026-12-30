@@ -7,11 +7,15 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div id="game-container">
+  <div id="game-container" class="menu-active">
     <canvas id="game-canvas" aria-label="Gondola Theodolite Game Canvas"></canvas>
 
-    <!-- Minimal HUD overlay for Phase 1 -->
+    <!-- In-game HUD overlay -->
     <div id="hud" aria-live="polite">
+      <div class="hud-item">
+        <span class="hud-label">Level</span>
+        <span id="hud-level" class="hud-value">1</span>
+      </div>
       <div class="hud-item">
         <span class="hud-label">State</span>
         <span id="hud-state" class="hud-value">Ready</span>
@@ -26,10 +30,167 @@
       </div>
     </div>
 
-    <!-- Overlay controls -->
+    <!-- In-game overlay controls -->
     <div id="controls">
       <button id="btn-toggle" type="button">Pause</button>
       <button id="btn-reset" type="button">Reset</button>
+      <button id="btn-menu" type="button" class="btn-secondary">Menu</button>
+    </div>
+
+    <!-- Menu & Screen Navigation Overlay -->
+    <div id="screen-overlay" role="dialog" aria-modal="true" aria-label="Game Menu">
+      <!-- Main Menu -->
+      <section id="screen-main-menu" class="menu-screen is-active" data-screen="main-menu">
+        <div class="menu-card main-menu-card">
+          <div class="menu-badge">Survey &amp; Precision</div>
+          <h1 class="game-title">Gondola <span>Theodolite</span></h1>
+          <p class="game-subtitle">Calibrate angles, align the cableway, and survey the alpine peaks.</p>
+
+          <nav class="menu-nav" aria-label="Main Menu">
+            <button type="button" class="menu-btn menu-btn-primary" data-action="start-game">Start Game</button>
+            <button type="button" class="menu-btn" data-navigate="level-select">Level Selection</button>
+            <button type="button" class="menu-btn" data-navigate="how-to-play">How to Play</button>
+            <button type="button" class="menu-btn" data-navigate="settings">Settings</button>
+            <button type="button" class="menu-btn" data-navigate="credits">Credits</button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- Level Selection -->
+      <section id="screen-level-select" class="menu-screen" data-screen="level-select">
+        <div class="menu-card wide-card">
+          <h2 class="screen-title">Level Selection</h2>
+          <p class="screen-desc">Choose a survey station to begin.</p>
+
+          <div class="level-grid">
+            <button type="button" class="level-card" data-level="1">
+              <span class="level-num">01</span>
+              <span class="level-name">Valley Crossing</span>
+              <span class="level-meta">Easy &middot; Calm Wind</span>
+            </button>
+            <button type="button" class="level-card" data-level="2">
+              <span class="level-num">02</span>
+              <span class="level-name">Alpine Ridge</span>
+              <span class="level-meta">Medium &middot; Cross Breeze</span>
+            </button>
+            <button type="button" class="level-card" data-level="3">
+              <span class="level-num">03</span>
+              <span class="level-name">Misty Gorge</span>
+              <span class="level-meta">Hard &middot; Low Visibility</span>
+            </button>
+            <button type="button" class="level-card" data-level="4">
+              <span class="level-num">04</span>
+              <span class="level-name">High Peak Observatory</span>
+              <span class="level-meta">Expert &middot; Steep Grade</span>
+            </button>
+          </div>
+
+          <div class="screen-actions">
+            <button type="button" class="menu-btn btn-back" data-action="back">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- How to Play -->
+      <section id="screen-how-to-play" class="menu-screen" data-screen="how-to-play">
+        <div class="menu-card wide-card">
+          <h2 class="screen-title">How to Play</h2>
+          <p class="screen-desc">Master the theodolite to guide and measure each gondola crossing.</p>
+
+          <div class="instructions-list">
+            <div class="instruction-item">
+              <span class="key-badge">Mouse</span>
+              <div>
+                <strong>Aim Theodolite</strong>
+                <p>Track the gondola and align your crosshair with the target survey markers.</p>
+              </div>
+            </div>
+            <div class="instruction-item">
+              <span class="key-badge">Click / Space</span>
+              <div>
+                <strong>Lock Bearing</strong>
+                <p>Record the angle reading when the reticle aligns with the beacon.</p>
+              </div>
+            </div>
+            <div class="instruction-item">
+              <span class="key-badge">W / S</span>
+              <div>
+                <strong>Zoom / Elevation</strong>
+                <p>Adjust your optical zoom and fine-tune elevation for distant peaks.</p>
+              </div>
+            </div>
+            <div class="instruction-item">
+              <span class="key-badge">P / Esc</span>
+              <div>
+                <strong>Pause</strong>
+                <p>Pause the simulation at any time or return to the main menu.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-actions">
+            <button type="button" class="menu-btn btn-back" data-action="back">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="screen-settings" class="menu-screen" data-screen="settings">
+        <div class="menu-card">
+          <h2 class="screen-title">Settings</h2>
+          <p class="screen-desc">Preferences are saved automatically.</p>
+
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Sound Effects</span>
+              <input type="checkbox" id="setting-sfx" checked />
+            </label>
+            <label class="setting-row">
+              <span>Ambient Music</span>
+              <input type="checkbox" id="setting-music" checked />
+            </label>
+            <label class="setting-row">
+              <span>Show Reference Grid</span>
+              <input type="checkbox" id="setting-grid" checked />
+            </label>
+            <label class="setting-row setting-range">
+              <span>Aim Sensitivity (<strong id="setting-sensitivity-val">1.0x</strong>)</span>
+              <input type="range" id="setting-sensitivity" min="0.5" max="2.0" step="0.1" value="1.0" />
+            </label>
+          </div>
+
+          <div class="screen-actions">
+            <button type="button" class="menu-btn btn-back" data-action="back">Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Credits -->
+      <section id="screen-credits" class="menu-screen" data-screen="credits">
+        <div class="menu-card">
+          <h2 class="screen-title">Credits</h2>
+          <p class="screen-desc">Gondola Theodolite</p>
+
+          <div class="credits-list">
+            <div class="credit-row">
+              <span class="credit-role">Game Design &amp; Engineering</span>
+              <span class="credit-name">GondolaTheodolite Team</span>
+            </div>
+            <div class="credit-row">
+              <span class="credit-role">Engine &amp; Rendering</span>
+              <span class="credit-name">HTML5 Canvas 2D</span>
+            </div>
+            <div class="credit-row">
+              <span class="credit-role">Architecture</span>
+              <span class="credit-name">Phase 1 &amp; Phase 2 Complete</span>
+            </div>
+          </div>
+
+          <div class="screen-actions">
+            <button type="button" class="menu-btn btn-back" data-action="back">Back to Menu</button>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -39,6 +200,7 @@
   <script src="js/GameGroup.js"></script>
   <script src="js/Renderer.js"></script>
   <script src="js/Game.js"></script>
+  <script src="js/MenuManager.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
