@@ -133,6 +133,24 @@ class Game {
     this.activeTheodoliteIndex = 0;
     this.theodolites.forEach((inst) => this.groups.foreground.add(inst));
 
+    // Phase 6: Reflective mirrors, blocking obstacles, survey targets, and laser beam
+    this.mirrors = [
+      new ReflectiveMirror({ x: 640, y: 205, length: 90, angleDeg: 18 }),
+    ];
+    this.obstacles = [
+      new Obstacle({ x: 640, y: 405, radius: 30 }),
+    ];
+    this.targets = [
+      new SurveyTarget({ x: 930, y: 295, radius: 22, label: "BEACON-A" }),
+    ];
+
+    this.mirrors.forEach((m) => this.groups.world.add(m));
+    this.obstacles.forEach((o) => this.groups.world.add(o));
+    this.targets.forEach((t) => this.groups.world.add(t));
+
+    this.laserBeam = new LaserBeam({ game: this });
+    this.groups.foreground.add(this.laserBeam);
+
     // Place a centered reticle marker to verify aim alignment over the cableway
     this.groups.ui.add(
       new ReticleMarker(GameConfig.WIDTH / 2, GameConfig.HEIGHT / 2 - 40)
