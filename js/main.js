@@ -39,6 +39,10 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   });
 
+  game.onLevelComplete = (level) => {
+    menu.completeLevel(level);
+  };
+
   game.onVictory = () => {
     game.pause();
     menu.showScreen("victory", { pushHistory: false });

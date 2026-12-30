@@ -185,16 +185,19 @@ class Game {
     });
     this._updateHud();
 
-    // Trigger Grand Victory sequence when all final-level beacons are locked
+    // Mark level completed and trigger Grand Victory after Level 5
     const { completed, total } = this.getObjectiveProgress();
-    if (
-      this.levelConfig &&
-      this.levelConfig.isFinalLevel &&
-      total > 0 &&
-      completed >= total &&
-      typeof this.onVictory === "function"
-    ) {
-      window.setTimeout(() => this.onVictory(), 900);
+    if (total > 0 && completed >= total) {
+      if (typeof this.onLevelComplete === "function") {
+        this.onLevelComplete(this.level);
+      }
+      if (
+        this.levelConfig &&
+        this.levelConfig.isFinalLevel &&
+        typeof this.onVictory === "function"
+      ) {
+        window.setTimeout(() => this.onVictory(), 900);
+      }
     }
 
     return true;

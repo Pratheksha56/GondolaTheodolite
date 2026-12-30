@@ -18,12 +18,16 @@ class MenuManager {
     this.history = [];
     this.currentScreen = null;
     this.storageKey = "gondola-theodolite-settings";
+    this.progressKey = "gondola-theodolite-progress";
+    this.maxLevels = 5;
 
     this.settings = this._loadSettings();
+    this.progress = this._loadProgress();
 
     this._cacheScreens();
     this._bindEvents();
     this._syncSettingsUI();
+    this.updateLevelCards();
 
     this.showScreen("main-menu", { pushHistory: false });
   }
@@ -53,10 +57,11 @@ class MenuManager {
       startBtn.addEventListener("click", () => this.startLevel(1));
     }
 
-    // Level selection cards
+    // Level selection cards (only launch unlocked levels)
     this.container.querySelectorAll(".level-card[data-level]").forEach((card) => {
       card.addEventListener("click", () => {
         const level = Number(card.dataset.level) || 1;
+        if (level > this.progress.unlockedLevel) return;
         this.startLevel(level);
       });
     });
@@ -158,6 +163,74 @@ class MenuManager {
    */
   get isOpen() {
     return this.container.classList.contains("menu-active");
+  }
+
+  /**
+   * Mark a level as completed and unlock the next level (up to maxLevels = 5).
+   * @param {number} level
+   */
+  completeLevel(level) {
+    if (level < 1 || level > this.maxLevels) return;
+    if (!this.progress.completedLevels.includes(level)) {
+      this.progress.completedLevels.push(level);
+    }
+    if (level < this.maxLevels && level + 1 > this.progress.unlockedLevel) {
+      this.progress.unlockedLevel = level + 1;
+    }
+    this._saveProgress();
+    this.updateLevelCards();
+  }
+
+  /**
+   * Update visual state (locked / unlocked / completed) for all 5 level cards.
+   */
+  updateLevelCards() {
+    this.container.querySelectorAll(".level-card[data-level]").forEach((card) => {
+      const level = Number(card.dataset.level) || 1;
+      const statusEl = card.querySelector(".level-status");
+      const isCompleted = this.progress.completedLevels.includes(level);
+      const isUnlocked = level <= this.progress.unlockedLevel;
+
+      card.classList.remove("is-locked", "is-unlocked", "is-completed");
+      if (isCompleted) {
+        card.classList.add("is-completed");
+        card.disabled = false;
+        if (statusEl) statusEl.textContent = "COMPLETED";
+      } else if (isUnlocked) {
+        card.classList.add("is-unlocked");
+        card.disabled = false;
+        if (statusEl) statusEl.textContent = "UNLOCKED";
+      } else {
+        card.classList.add("is-locked");
+        card.disabled = true;
+        if (statusEl) statusEl.textContent = "LOCKED";
+      }
+    });
+  }
+
+  _loadProgress() {
+    const defaults = { unlockedLevel: 1, completedLevels: [] };
+    try {
+      const saved = localStorage.getItem(this.progressKey);
+      if (!saved) return defaults;
+      const parsed = JSON.parse(saved);
+      return {
+        unlockedLevel: Math.min(this.maxLevels, Math.max(1, Number(parsed.unlockedLevel) || 1)),
+        completedLevels: Array.isArray(parsed.completedLevels)
+          ? parsed.completedLevels.filter((n) => n >= 1 && n <= this.maxLevels)
+          : [],
+      };
+    } catch {
+      return defaults;
+    }
+  }
+
+  _saveProgress() {
+    try {
+      localStorage.setItem(this.progressKey, JSON.stringify(this.progress));
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   _loadSettings() {
