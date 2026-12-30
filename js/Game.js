@@ -102,9 +102,17 @@ class Game {
    */
   initScene() {
     Object.values(this.groups).forEach((group) => group.clear());
+    const cfg = LevelConfigs[this.level] || LevelConfigs[1];
+    this.levelConfig = cfg;
 
-    // Phase 3: Alpine mountain environment (sky, clouds, ridges, cliffs, valley, haze)
+    // Phase 3 & 9: Alpine mountain environment and crosswind simulation
     this.windSystem = new WindSystem(this.level);
+    if (cfg.windOverride) {
+      this.windSystem.baseSpeed = cfg.windOverride.base;
+      this.windSystem.gustAmplitude = cfg.windOverride.gust;
+      this.windSystem.speed = cfg.windOverride.base;
+    }
+
     this.environment = new AlpineEnvironment(
       GameConfig.WIDTH,
       GameConfig.HEIGHT,
@@ -117,56 +125,22 @@ class Game {
     this.groups.world.add(this.cableSystem);
 
     // Phase 10: Moving aerial gondolas patrolling along the cable
-    this.gondolas = [
-      new Gondola({
-        id: "G-01",
-        cableSystem: this.cableSystem,
-        startT: 0.36,
-        speed: 0.052,
-        direction: 1,
-        cabinColor: "#e11d48",
-      }),
-      new Gondola({
-        id: "G-02",
-        cableSystem: this.cableSystem,
-        startT: 0.68,
-        speed: 0.038,
-        direction: -1,
-        cabinColor: "#0284c7",
-      }),
-    ];
+    this.gondolas = cfg.gondolas.map(
+      (g) => new Gondola({ ...g, cableSystem: this.cableSystem })
+    );
     this.gondolas.forEach((g) => this.groups.world.add(g));
 
     // Phase 4: Cable-mounted theodolite instruments
-    this.theodolites = [
-      new Theodolite({
-        id: "TH-01",
-        cableSystem: this.cableSystem,
-        cableT: 0.24,
-        isActive: true,
-      }),
-      new Theodolite({
-        id: "TH-02",
-        cableSystem: this.cableSystem,
-        cableT: 0.76,
-        isActive: false,
-      }),
-    ];
+    this.theodolites = cfg.theodolites.map(
+      (t) => new Theodolite({ ...t, cableSystem: this.cableSystem })
+    );
     this.activeTheodoliteIndex = 0;
     this.theodolites.forEach((inst) => this.groups.foreground.add(inst));
 
-    // Phase 6: Reflective mirrors, blocking obstacles, survey targets, and laser beam
-    this.mirrors = [
-      new ReflectiveMirror({ x: 640, y: 205, length: 90, angleDeg: 18, label: "M-01" }),
-    ];
-    this.obstacles = [
-      new Obstacle({ x: 640, y: 405, radius: 30 }),
-      new Obstacle({ x: 785, y: 315, radius: 24 }),
-    ];
-    this.targets = [
-      new SurveyTarget({ x: 930, y: 295, radius: 22, label: "BEACON-A" }),
-      new SurveyTarget({ x: 350, y: 215, radius: 20, label: "BEACON-B" }),
-    ];
+    // Phase 6–8: Reflective mirrors, blocking obstacles, survey targets, and laser beam
+    this.mirrors = cfg.mirrors.map((m) => new ReflectiveMirror(m));
+    this.obstacles = cfg.obstacles.map((o) => new Obstacle(o));
+    this.targets = cfg.targets.map((t) => new SurveyTarget(t));
     this.lockedConnections = [];
 
     this.mirrors.forEach((m) => this.groups.world.add(m));
@@ -176,10 +150,12 @@ class Game {
     this.laserBeam = new LaserBeam({ game: this });
     this.groups.foreground.add(this.laserBeam);
 
-    // Place a centered reticle marker to verify aim alignment over the cableway
-    this.groups.ui.add(
-      new ReticleMarker(GameConfig.WIDTH / 2, GameConfig.HEIGHT / 2 - 40)
-    );
+    // Place a subtle reticle marker only if not in tutorial mode
+    if (!cfg.tutorial) {
+      this.groups.ui.add(
+        new ReticleMarker(GameConfig.WIDTH / 2, GameConfig.HEIGHT / 2 - 40)
+      );
+    }
 
     this._updateHud();
   }
@@ -453,6 +429,48 @@ class Game {
       }
       ctx.restore();
     }
+
+    // Phase 11: Beginner-friendly tutorial hint banner for Level 1
+    if (this.levelConfig && this.levelConfig.tutorial) {
+      this._renderTutorialBanner(this.renderer.ctx);
+    }
+  }
+
+  _renderTutorialBanner(ctx) {
+    const { completed, total } = this.getObjectiveProgress();
+    const isHit = this.targets && this.targets.some((t) => t.isHit && !t.isLocked);
+
+    let msg = "Level 1: Move mouse or press Arrow keys to aim TH-01 at BEACON-A";
+    let accent = "#38bdf8";
+
+    if (completed >= total && total > 0) {
+      msg = "Viaduct Locked! Level 1 Complete — press Menu to try Level 2";
+      accent = "#fcd34d";
+    } else if (isHit) {
+      msg = "Target Aligned! Press SPACE (or Enter) to lock the viaduct connection";
+      accent = "#4ade80";
+    }
+
+    const bx = GameConfig.WIDTH / 2;
+    const by = GameConfig.HEIGHT - 36;
+    const bw = 560;
+    const bh = 36;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#f1f5f9";
+    ctx.font = "600 13.5px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(msg, bx, by);
+    ctx.restore();
   }
 
   _updateFps(rawDt) {
