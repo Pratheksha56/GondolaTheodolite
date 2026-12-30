@@ -116,6 +116,27 @@ class Game {
     this.cableSystem = new CableSystem();
     this.groups.world.add(this.cableSystem);
 
+    // Phase 10: Moving aerial gondolas patrolling along the cable
+    this.gondolas = [
+      new Gondola({
+        id: "G-01",
+        cableSystem: this.cableSystem,
+        startT: 0.36,
+        speed: 0.052,
+        direction: 1,
+        cabinColor: "#e11d48",
+      }),
+      new Gondola({
+        id: "G-02",
+        cableSystem: this.cableSystem,
+        startT: 0.68,
+        speed: 0.038,
+        direction: -1,
+        cabinColor: "#0284c7",
+      }),
+    ];
+    this.gondolas.forEach((g) => this.groups.world.add(g));
+
     // Phase 4: Cable-mounted theodolite instruments
     this.theodolites = [
       new Theodolite({
@@ -140,6 +161,7 @@ class Game {
     ];
     this.obstacles = [
       new Obstacle({ x: 640, y: 405, radius: 30 }),
+      new Obstacle({ x: 785, y: 315, radius: 24 }),
     ];
     this.targets = [
       new SurveyTarget({ x: 930, y: 295, radius: 22, label: "BEACON-A" }),
@@ -352,6 +374,9 @@ class Game {
     }
     if (this.cableSystem) {
       this.cableSystem.update(dt, this.windSystem);
+    }
+    if (this.gondolas) {
+      this.gondolas.forEach((g) => g.update(dt, this.windSystem));
     }
     if (this.theodolites) {
       this.theodolites.forEach((inst) => inst.update(dt, this.windSystem));

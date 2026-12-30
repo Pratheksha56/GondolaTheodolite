@@ -317,11 +317,13 @@ class LaserBeam extends Entity {
     const mirrors = this.game.mirrors || [];
     const targets = this.game.targets || [];
     const obstacles = this.game.obstacles || [];
+    const gondolas = this.game.gondolas || [];
 
     // Reset hit flags
     mirrors.forEach((m) => (m.isHit = false));
     targets.forEach((t) => (t.isHit = false));
     obstacles.forEach((o) => (o.isHit = false));
+    gondolas.forEach((g) => (g.isHit = false));
 
     this.segments = [];
     this.hitStatus = "none";
@@ -374,6 +376,19 @@ class LaserBeam extends Entity {
           closestT = t;
           hitType = "obstacle";
           hitObj = obs;
+          hitX = ox + dx * t;
+          hitY = oy + dy * t;
+        }
+      }
+
+      // 4. Check moving aerial gondolas (axis-aligned bounding box intersection)
+      for (const gondola of gondolas) {
+        const box = gondola.getHitBox();
+        const t = this._rayRectIntersect(ox, oy, dx, dy, box.x, box.y, box.width, box.height);
+        if (t !== null && t > 1.5 && t < closestT) {
+          closestT = t;
+          hitType = "obstacle";
+          hitObj = gondola;
           hitX = ox + dx * t;
           hitY = oy + dy * t;
         }
@@ -483,5 +498,33 @@ class LaserBeam extends Entity {
     if (t1 >= 0) return t1;
     const t2 = (-b + sqrtDisc) * 0.5;
     return t2 >= 0 ? t2 : null;
+  }
+
+  _rayRectIntersect(ox, oy, dx, dy, rx, ry, rw, rh) {
+    let tmin = -Infinity;
+    let tmax = Infinity;
+
+    if (Math.abs(dx) > 1e-6) {
+      const tx1 = (rx - ox) / dx;
+      const tx2 = (rx + rw - ox) / dx;
+      tmin = Math.max(tmin, Math.min(tx1, tx2));
+      tmax = Math.min(tmax, Math.max(tx1, tx2));
+    } else if (ox < rx || ox > rx + rw) {
+      return null;
+    }
+
+    if (Math.abs(dy) > 1e-6) {
+      const ty1 = (ry - oy) / dy;
+      const ty2 = (ry + rh - oy) / dy;
+      tmin = Math.max(tmin, Math.min(ty1, ty2));
+      tmax = Math.min(tmax, Math.max(ty1, ty2));
+    } else if (oy < ry || oy > ry + rh) {
+      return null;
+    }
+
+    if (tmax >= Math.max(0, tmin)) {
+      return tmin >= 0 ? tmin : tmax;
+    }
+    return null;
   }
 }
